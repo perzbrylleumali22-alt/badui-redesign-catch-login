@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catch Login – Redesigned</title>
+  <style>
+    /* supporting CSS – still clean, but JS is the star */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: #f4f7fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .card {
+      max-width: 550px;
+      width: 100%;
+      background: #fff;
+      padding: 2rem 2.5rem;
+      border-radius: 24px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+      border: 1px solid #e9eef4;
+    }
+    h1 { font-size: 1.8rem; color: #0b1e3a; margin-bottom: 0.3rem; }
+    .sub { color: #475569; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+      color: #0b1e3a;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border: 2px solid #d0d9e8;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+    }
+    .form-group input.error {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 4px rgba(220,38,38,0.10);
+    }
+    .form-group input.success {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 4px rgba(22,163,74,0.10);
+    }
+    .error-msg, .success-msg {
+      font-size: 0.85rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+    .error-msg { color: #dc2626; }
+    .success-msg { color: #16a34a; }
+    .error-msg.show, .success-msg.show { display: block; }
+
+    .password-wrapper { position: relative; }
+    .password-wrapper input { padding-right: 3.2rem; }
+    .toggle-pwd {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: #64748b;
+    }
+    .toggle-pwd:hover { color: #0b1e3a; }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .btn {
+      padding: 0.7rem 2rem;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #fff;
+    }
+    .btn-primary { background: #2563eb; }
+    .btn-primary:hover { background: #1d4ed8; box-shadow: 0 4px 14px rgba(37,99,235,0.3); }
+    .btn-secondary { background: #64748b; }
+    .btn-secondary:hover { background: #475569; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .login-status {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 2px solid #e9eef4;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .login-status.success { border-color: #16a34a; background: #f0fdf4; }
+    .login-status.error { border-color: #dc2626; background: #fef2f2; }
+    .spinner {
+      display: none;
+      width: 1.2rem;
+      height: 1.2rem;
+      border: 3px solid #d0d9e8;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .spinner.active { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .note {
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: #64748b;
+      border-top: 1px solid #e9eef4;
+      padding-top: 1rem;
+    }
+    .tooltip-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: help;
+      margin-left: 0.3rem;
+    }
+    .tooltip-trigger .icon {
+      display: inline-flex;
+      width: 1.2rem; height: 1.2rem;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.7rem;
+      font-weight: 700;
+      justify-content: center;
+      align-items: center;
+    }
+    .tooltip-trigger .tooltip-text {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0b1e3a;
+      color: #fff;
+      padding: 0.4rem 1rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+    }
+    .tooltip-trigger:hover .tooltip-text {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>🔐 Catch Login</h1>
+  <p class="sub">Enter your credentials to log in</p>
+
+  <form id="loginForm" novalidate>
+    <div class="form-group">
+      <label for="loginEmail">
+        Email or username
+        <span class="tooltip-trigger">
+          <span class="icon">?</span>
+          <span class="tooltip-text">Enter your registered email</span>
+        </span>
+      </label>
+      <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email" />
+      <div class="error-msg" id="emailError">⚠️ Please enter a valid email address.</div>
+      <div class="success-msg" id="emailSuccess">✅ Looks good!</div>
+    </div>
+
+    <div class="form-group">
+      <label for="loginPassword">
+        Password
+        <span class="tooltip-trigger">
+          <span class="icon">?</span>
+          <span class="tooltip-text">Minimum 6 characters</span>
+        </span>
+      </label>
+      <div class="password-wrapper">
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" />
+        <button type="button" class="toggle-pwd" id="togglePwd" aria-label="Show password">👁️</button>
+      </div>
+      <div class="error-msg" id="pwdError">⚠️ Password must be at least 6 characters.</div>
+      <div class="success-msg" id="pwdSuccess">✅ Strong enough.</div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" id="loginBtn">🔑 Log In</button>
+      <button type="reset" class="btn btn-secondary">Clear</button>
+      <span class="tooltip-trigger">
+        <span class="icon">?</span>
+        <span class="tooltip-text">We’ll validate your credentials</span>
+      </span>
+    </div>
+
+    <div class="login-status" id="loginStatus">
+      <span class="spinner" id="loginSpinner"></span>
+      <span id="loginStatusText">Enter your credentials and click Log In.</span>
+    </div>
+  </form>
+
+  <div class="note">
+    <strong>JavaScript focus:</strong> Real‑time validation, password toggle, loading state, dynamic feedback.
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
